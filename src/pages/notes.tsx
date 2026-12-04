@@ -1,10 +1,7 @@
 import { AlarmClock, Check, ChevronLeft } from "lucide-react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-// interface NotePadProps {
-//   date: Date;
-//   text: string;
-// }
+import { ReminderContext } from "../utils/reminderContext";
 
 function NotePad() {
   const navigate = useNavigate();
@@ -12,6 +9,12 @@ function NotePad() {
   const selected = location.state?.selected;
   const title = location.state?.newReminder;
   const [toDoNote, setToDoNote] = useState("");
+
+  const context = useContext(ReminderContext);
+  if (!context) {
+    throw new Error("ReminderProvider missing");
+  }
+  const { addReminder } = context;
   return (
     <>
       <header className="notes-header">
@@ -21,16 +24,29 @@ function NotePad() {
               navigate("/");
             }}
           >
-            <ChevronLeft size={27} />
+            <ChevronLeft size={32} />
           </button>
         </div>
         <div className="notes-header-right">
-          <button>
-            <Check size={24} />
+          <button
+            onClick={() =>
+              addReminder({
+                id: crypto.randomUUID(),
+                title: title,
+                date: selected,
+                details: toDoNote,
+              })
+            }
+          >
+            <Check size={30} />
           </button>
-          <button>
+          <button
+            onClick={() => {
+              navigate("/schedule");
+            }}
+          >
             <span>
-              <AlarmClock size={24} />
+              <AlarmClock size={30} />
             </span>
           </button>
         </div>

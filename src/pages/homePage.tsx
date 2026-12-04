@@ -1,11 +1,23 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usPersistedState } from "../hooks/usePersistedState";
 import type { Task } from "../utils/types";
 import { Tooltip } from "react-tooltip";
 import ProgressBar from "../utils/progressBar";
 import emptyGroups from "../assets/empty-groups.png";
-import { AlarmClock, LayoutGrid, List, Plus } from "lucide-react";
+import profilePic from "../assets/profile-pic.jpg";
+import {
+  AlarmClock,
+  Home,
+  HomeIcon,
+  LayoutGrid,
+  List,
+  MoveUpRight,
+  Plus,
+  Settings,
+  User,
+} from "lucide-react";
+import { ReminderContext } from "../utils/reminderContext";
 
 interface groupProps {
   tasks: Task[];
@@ -15,6 +27,14 @@ interface Group {
   text: string;
   id: string;
 }
+interface Reminder {
+  id: number;
+  title: string;
+  time: string;
+  details: string;
+  classNames: string;
+  imoji: string;
+}
 
 export default function HomePage({ tasks, setTasks }: groupProps) {
   const [groupTasks, setGroupTasks] = usPersistedState<Group[]>("group", []); //<Group[]>([]);
@@ -23,6 +43,41 @@ export default function HomePage({ tasks, setTasks }: groupProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [displayGrid, setDisplayGrid] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+
+  const defaultReminders: Reminder[] = [
+    {
+      id: 0,
+      title: "Don't forget math homework",
+      imoji: "📖",
+      time: "2:30 PM",
+      details: "",
+      classNames: "homework",
+    },
+    {
+      id: 1,
+      title: "Buy snacks before 6 PM",
+      imoji: "🍪",
+      time: "5:45 PM",
+      details: "",
+      classNames: "snacks",
+    },
+    {
+      id: 2,
+      title: "Call mom Every Weekend",
+      imoji: "💕",
+      time: "8:00 PM",
+      details: "",
+      classNames: "call",
+    },
+    {
+      id: 3,
+      title: "Water the plants",
+      imoji: "🌱",
+      time: "Morning",
+      details: "",
+      classNames: "plants",
+    },
+  ];
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,11 +139,28 @@ export default function HomePage({ tasks, setTasks }: groupProps) {
     const completedTasks = groupTasks.filter((task) => task.completed).length;
     return (completedTasks / groupTasks.length) * 100;
   }
+  const context = useContext(ReminderContext);
+  if (!context) {
+    throw new Error("ReminderProvider missing");
+  }
+  const { reminders } = context;
+
+  const today = new Date();
+
+  const todaysReminders = reminders.filter((reminder) => {
+    const reminderDate = new Date(reminder.date);
+
+    return (
+      reminderDate.getDate() === today.getDate() &&
+      reminderDate.getMonth() === today.getMonth() &&
+      reminderDate.getFullYear() === today.getFullYear()
+    );
+  });
 
   return (
     <div className="Group-display">
       <header className="hp-header">
-        <h1 className="home-header">Quick-Silver To-Do</h1>
+        {/* <h1 className="home-header">Quick-Silver To-Do</h1> */}
         <button
           onClick={() => {
             setDisplayGrid(!displayGrid);
@@ -105,6 +177,7 @@ export default function HomePage({ tasks, setTasks }: groupProps) {
             </span>
           )}
         </button>
+        <img src={profilePic} className="profile-img" />
       </header>
 
       <dialog
@@ -133,7 +206,7 @@ export default function HomePage({ tasks, setTasks }: groupProps) {
           </form>
         </span>
       </dialog>
-      {groupTasks.length === 0 ? (
+      {/* {groupTasks.length === 0 ? (
         <div className="empty-state">
           <img
             src={emptyGroups}
@@ -148,33 +221,30 @@ export default function HomePage({ tasks, setTasks }: groupProps) {
             + Create your first group
           </button>
         </div>
-      ) : (
+      ) : ( */}
+      <>
+        <h1 className="phrase">
+          Let's be real...
+          <br />
+          you forget stuff. <br />
+          We don't 😎
+        </h1>
         <>
-          <h1 className="phrase">
-            Let's be real...
-            <br />
-            you forget stuff. <br />
-            we don't 😎
-          </h1>
-          <span className={displayGrid ? "grid-wrapper" : "row-wrapper"}>
-            {/* <span
+          {/* <span
             className={
               displayGrid ? "individual-grid-wrapper" : "individual-row-wrapper"
             }
-          >
-             <button
+          > */}
+          {/* <button
               onClick={openReminder}
               className={displayGrid ? "create-group-grid" : "create-group-row"}
             >
               + Create Task Group
-            </button> 
-          </span> */}
-            {groupTasks.map((group) => (
-              <span
-                className={
-                  displayGrid ? "progress-wrapper-grid" : "progress-wrapper-row"
-                }
-              >
+            </button>  */}
+          {/* </span> */}
+          <span className={displayGrid ? "grid-wrapper" : "row-wrapper"}>
+            {defaultReminders.map((defaultRem, index) => (
+              <>
                 <span
                   className={
                     displayGrid
@@ -183,40 +253,68 @@ export default function HomePage({ tasks, setTasks }: groupProps) {
                   }
                 >
                   <button
-                    key={group.id}
-                    className={
-                      displayGrid ? "group-item-grid" : "group-item-row"
-                    }
-                    onClick={() => {
-                      openGroup(group.text);
-                    }}
+                    key={index}
+                    className={defaultRem.classNames}
+                    // onClick={() => {
+                    //   openGroup(group.text);
+                    // }}
                   >
-                    {group.text}
+                    {defaultRem.title}
+                    {defaultRem.imoji}
+                    {/* <p>{defaultRem.time}</p> */}
+                    <button className="navigate">
+                      <span>
+                        <MoveUpRight size={14} color="#ffffff" />
+                      </span>
+                    </button>
+                    <p>{defaultRem.time}</p>
                   </button>
-                  <button
-                    onClick={() => deleteGroup(group.id, tasks)}
-                    className="delete-button"
-                    data-tooltip-id="group-tooltips"
-                    data-tooltip-content="Delete group"
-                  >
-                    ❌
-                  </button>
+                  {/* <button
+                      onClick={() => deleteGroup(group.id, tasks)}
+                      className="delete-button"
+                      data-tooltip-id="group-tooltips"
+                      data-tooltip-content="Delete group"
+                    >
+                      ❌
+                    </button> */}
                 </span>
-                <div className="progress-bar">
-                  <ProgressBar
-                    progress={groupProgress(group.text)}
-                    height="12px"
-                    color="#2196f3"
-                    backgroundColor="#ddd"
-                  />
-                  <p className="progress-text">
-                    {Math.floor(groupProgress(group.text))}%
-                  </p>
-                </div>
-              </span>
+                {/* <div className="progress-bar">
+                    <ProgressBar
+                      progress={groupProgress(group.text)}
+                      height="12px"
+                      color="#2196f3"
+                      backgroundColor="#ddd"
+                    />
+                    <p className="progress-text">
+                      {Math.floor(groupProgress(group.text))}%
+                    </p>
+                  </div> */}
+              </>
             ))}
-            <h2>Today's Tasks</h2>
-            <div className={displayGrid ? "home-footer" : "home-footer-row"}>
+          </span>
+          <div>
+            <span className="todays-tasks">
+              <h2>Today's Tasks</h2>
+            </span>
+            <div className="home-reminders">
+              {todaysReminders.length > 0 ? (
+                todaysReminders.map((reminder) => (
+                  <div key={reminder.id}>
+                    <h3>{reminder.title}</h3>
+                  </div>
+                ))
+              ) : (
+                <p>no events scheduled for Today!</p>
+              )}
+            </div>
+          </div>
+          <div className="home-footer-wrapper">
+            <div className="home-footer">
+              <button className="home-icon">
+                <span>
+                  <HomeIcon size={29} strokeWidth={1.4} />
+                </span>
+              </button>
               <button
                 onClick={() => {
                   navigate("/schedule");
@@ -224,18 +322,29 @@ export default function HomePage({ tasks, setTasks }: groupProps) {
                 className="schedule-nav"
               >
                 <span>
-                  <AlarmClock size={24} />
+                  <AlarmClock size={29} strokeWidth={1.4} />
                 </span>
               </button>
               <button onClick={openReminder} className="open-reminder">
                 <span className="plus-btn">
-                  <Plus size={28} />
+                  <Plus size={35} strokeWidth={1.7} />
+                </span>
+              </button>
+              <button className="settings-icon">
+                <span>
+                  <Settings size={30} strokeWidth={1.4} />
+                </span>
+              </button>
+              <button className="user-icon">
+                <span>
+                  <User size={30} strokeWidth={1.4} />
                 </span>
               </button>
             </div>
-          </span>
+          </div>
         </>
-      )}
+      </>
+      {/* )} */}
 
       <Tooltip
         id="group-tooltips"

@@ -8,6 +8,7 @@ import { getItem } from "./utils/localStorage";
 import AddReminder from "./add-reminder";
 import DisplaySchedule from "./pages/schedule";
 import NotePad from "./pages/notes";
+import { ReminderProvider } from "./utils/reminderContext";
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>(() => {
@@ -16,7 +17,7 @@ function App() {
   });
 
   return (
-    <>
+    <ReminderProvider>
       <BrowserRouter>
         <Routes>
           <Route
@@ -34,7 +35,7 @@ function App() {
 
         {/*<QuickSilver_toDo/> <HomePage />;*/}
       </BrowserRouter>
-    </>
+    </ReminderProvider>
   );
 }
 
